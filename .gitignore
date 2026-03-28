@@ -1,0 +1,62 @@
+# ── CMake build artefacts ──────────────────────────────────────────────────
+build/
+out/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+_deps/
+
+# ── MSVC ──────────────────────────────────────────────────────────────────
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+*.exe
+!src/**  # keep example scripts if any
+
+# ── Windows kernel driver build outputs ───────────────────────────────────
+driver/**/*.sys
+driver/**/*.pdb
+driver/**/*.cat
+driver/**/*.cer
+driver/**/*.pfx
+driver/**/_driver_build/
+
+# ── Driver signing artefacts ──────────────────────────────────────────────
+*.cer
+*.pfx
+*.p7x
+*.cat
+
+# ── NSIS generated installer ──────────────────────────────────────────────
+installer/*.exe
+
+# ── Editor / IDE ──────────────────────────────────────────────────────────
+.vs/
+*.user
+*.suo
+*.sdf
+*.VC.db
+.vscode/settings.json
+.vscode/*.code-workspace
+
+# ── Logs ──────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── OS generated ──────────────────────────────────────────────────────────
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ── Third-party submodules (tracked, not ignored) ─────────────────────────
+# third_party/ is intentionally tracked via git submodules.
+# Only ignore build output inside them:
+third_party/**/build/
+third_party/**/*.obj
+third_party/**/*.lib
+third_party/**/*.a

@@ -1,0 +1,48 @@
+; MyVH-Server configuration file
+; Copy this to server.ini and edit as needed.
+; Lines starting with ; are comments.
+
+[network]
+; TCP port to listen on (standard USB/IP port = 3240)
+port = 3240
+
+; TCP listen backlog
+backlog = 16
+
+; Number of IOCP worker threads (0 = auto, one per CPU core)
+worker_threads = 0
+
+; Bind only IPv6 (false = accept both IPv4 and IPv6)
+ipv6_only = false
+
+[security]
+; Enable TLS encryption (requires tls_cert, tls_key, and tls_ca)
+tls_enabled = false
+
+; Paths to PEM-encoded certificate, private key, and CA certificate
+; tls_cert = C:\MyVH\certs\server.crt
+; tls_key  = C:\MyVH\certs\server.key
+; tls_ca   = C:\MyVH\certs\ca.crt
+
+; Optional pre-shared auth token (client must send matching token before connect)
+; auth_token = change-me-before-deploy
+
+[devices]
+; Set to 1 to ONLY share devices listed in allow= lines.
+; Set to 0 (default) to share ALL devices except those in block= lines.
+whitelist_mode = 0
+
+; Allow specific VID:PID (hex). Repeat for multiple entries.
+; Example: allow Qualcomm EDL
+; allow = 05c6:9008
+
+; Block specific VID:PID (hex). Repeat for multiple entries.
+; Example: block all Genesys Logic USB hubs
+; block = 05e3:0000
+
+[logging]
+; Log level: 0=debug  1=info  2=warn  3=error
+level = 1
+
+; Optional log file path (leave empty to log to stderr)
+; file = C:\MyVH\logs\server.log
