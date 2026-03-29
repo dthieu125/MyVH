@@ -27,8 +27,8 @@ static void set_defaults(server_config_t *cfg)
 /* ── inih callback ────────────────────────────────────────────────────────── */
 typedef struct { server_config_t *cfg; int error; } parse_ctx_t;
 
-static int ini_handler(void *user, const char *section,
-                        const char *name, const char *value)
+static int config_handler(void *user, const char *section,
+                          const char *name, const char *value)
 {
     server_config_t *c = ((parse_ctx_t *)user)->cfg;
 
@@ -84,7 +84,7 @@ int server_config_load(const char *path, server_config_t *cfg)
     if (!path) return 0;
 
     parse_ctx_t ctx = { .cfg = cfg, .error = 0 };
-    int ret = ini_parse(path, ini_handler, &ctx);
+    int ret = ini_parse(path, config_handler, &ctx);
     if (ret < 0) {
         LOG_WARN("config", "Config file '%s' not found; using defaults", path);
         return 0;  /* not a fatal error */

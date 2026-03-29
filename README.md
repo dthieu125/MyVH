@@ -42,49 +42,83 @@ It implements the **USB/IP v1.1.1 protocol** in native C/C++, is compatible with
 
 | Tool | Notes |
 |------|-------|
-| Visual Studio 2022 (MSVC) | C17 + C++17 |
-| CMake ≥ 3.22 | `cmake` must be on PATH |
-| Windows Driver Kit (WDK) | Matching your Windows 11 SDK; required only for driver build |
-| Git | For submodule init |
+| Visual Studio 2019 Build Tools (MSVC) | C17; install "Desktop development with C++" workload |
+| CMake ≥ 3.22 | `cmake` must be on PATH — [cmake.org/download](https://cmake.org/download/) |
+| PowerShell 5.1+ | Included in Windows 10/11; used for icon conversion |
+| Windows Driver Kit (WDK) | Required only for kernel driver build |
 | NSIS 3.x | Optional — for building the installer |
+
+> **Note:** VS 2022 can be used by replacing `"Visual Studio 16 2019"` with `"Visual Studio 17 2022"` in the cmake command.
 
 ---
 
-## Quick start
+## Build
 
-### 1. Clone and initialise submodules
+### One-line build (recommended)
 
-```powershell
-git clone https://github.com/your-org/MyVH.git
-cd MyVH
-git submodule update --init --recursive
-# Submodules: third_party/mbedtls  third_party/libjuice  third_party/inih
+```bat
+build.bat
 ```
 
-### 2. Build (user-space components only, no TLS/NAT)
+This runs CMake configure + build and prints the output paths.  
+Optional flags: `Debug`, `tls`, `nat`, `tests`, `gui`, `all`
+
+```bat
+build.bat Release tls nat gui    :: full release with TLS + NAT + GUI
+build.bat Debug tests            :: debug build with unit tests
+```
+
+### Manual build
+
+#### 1. Convert PNG icons (first time only)
 
 ```powershell
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+powershell -File tools\convert_icons.ps1
+```
+
+This reads `imgs\app.png`, `imgs\client.png`, `imgs\server.png` and writes
+`src\gui\app.ico`, `src\gui\client.ico`, `src\gui\server.ico`.
+
+#### 2. Configure
+
+```bat
+cmake -S . -B build -G "Visual Studio 16 2019" -A x64 ^
+      -DMYVH_ENABLE_TLS=OFF ^
+      -DMYVH_ENABLE_NAT=OFF ^
+      -DMYVH_BUILD_GUI=ON
+```
+
+#### 3. Build all targets
+
+```bat
 cmake --build build --config Release
 ```
 
-Binaries land in `build\Release\`:  `MyVH-Server.exe`, `MyVH-Client.exe`.
+#### Output paths
 
-### 3. Build with TLS + NAT
+| Binary | Path |
+|--------|------|
+| `MyVH-Server.exe` | `build\src\server\Release\MyVH-Server.exe` |
+| `MyVH-Client.exe` | `build\src\client\Release\MyVH-Client.exe` |
+| `MyVH-GUI.exe` | `build\src\gui\Release\MyVH-GUI.exe` |
+| `myvh_common.lib` | `build\src\common\Release\myvh_common.lib` |
 
-```powershell
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64 `
-      -DMYVH_ENABLE_TLS=ON `
-      -DMYVH_ENABLE_NAT=ON
+#### Build with TLS + NAT
+
+```bat
+cmake -S . -B build -G "Visual Studio 16 2019" -A x64 ^
+      -DMYVH_ENABLE_TLS=ON ^
+      -DMYVH_ENABLE_NAT=ON ^
+      -DMYVH_BUILD_GUI=ON
 cmake --build build --config Release
 ```
 
-### 4. Build the kernel driver
+#### Build the kernel driver
 
 Open a **WDK Developer Command Prompt**:
 
-```cmd
-cmake -S . -B build-wdk -G "Visual Studio 17 2022" -A x64 ^
+```bat
+cmake -S . -B build-wdk -G "Visual Studio 16 2019" -A x64 ^
       -DMYVH_BUILD_DRIVER=ON
 cmake --build build-wdk --config Release
 ```
@@ -92,6 +126,34 @@ cmake --build build-wdk --config Release
 The driver files (`vhci.sys`, `vhci.inf`) appear in `build-wdk\driver\vhci\Release\`.
 
 ---
+
+## Quick start
+
+### 1. Clone and get dependencies
+
+```bat
+git clone https://github.com/dthieu125/MyVH.git
+cd MyVH
+
+:: Clone third-party libraries (not submodules)
+git clone https://github.com/benhoyt/inih.git          third_party/inih
+git clone https://github.com/Mbed-TLS/mbedtls.git      third_party/mbedtls
+git clone https://github.com/paullouisageneau/libjuice.git third_party/libjuice
+```
+
+### 2. Build (user-space components + GUI)
+
+```bat
+build.bat
+```
+
+### 3. Run the GUI
+
+```bat
+build\src\gui\Release\MyVH-GUI.exe
+```
+
+A MyVH icon appears in the system tray. Right-click for the menu.
 
 ## Installation
 
@@ -124,21 +186,37 @@ pnputil /add-driver driver\vhci\vhci.inf /install
 
 ## Usage
 
-### Server (machine with the physical USB device)
+### GUI (MyVH-GUI.exe)
 
-```powershell
-# Edit config
+Double-click `MyVH-GUI.exe` — a MyVH icon appears in the system tray.
+
+| Right-click menu item | Action |
+|----------------------|--------|
+| Start Server | Begin sharing USB devices on the local machine |
+| Stop Server | Stop sharing |
+| Show Devices… | List all locally attached USB devices |
+| Connect… | Connect to a remote MyVH server and attach a device |
+| Disconnect | Detach the currently attached remote device |
+| About MyVH | Version info |
+| Exit | Quit the app |
+
+### Server (command line — MyVH-Server.exe)
+
+Machine with the physical USB device:
+
+```bat
+:: Edit configuration (first time)
 copy src\server\server.ini.example server.ini
 notepad server.ini
 
-# Run
-MyVH-Server.exe --config server.ini
+:: Run with config
+build\src\server\Release\MyVH-Server.exe --config server.ini
 
-# Quick test (no config — uses defaults)
-MyVH-Server.exe
+:: Quick start with defaults (port 3240)
+build\src\server\Release\MyVH-Server.exe
 ```
 
-The server prints a table of exported devices:
+The server prints its exported device table on startup:
 
 ```
 [INFO] [server] Exported devices:
@@ -146,14 +224,19 @@ The server prints a table of exported devices:
   busid=1-2  VID=0BDA PID=8153  speed=Super name=Realtek USB GbE
 ```
 
-### Client (machine where you want the device to appear)
+### Client (command line — MyVH-Client.exe)
 
-```powershell
-# List available devices on the server
-MyVH-Client.exe --host 192.168.1.10 --list
+Machine where you want the device to appear:
 
-# Attach a device
-MyVH-Client.exe --host 192.168.1.10 --attach 1-1
+```bat
+:: List available devices on the server
+build\src\client\Release\MyVH-Client.exe --host 192.168.1.10 --list
+
+:: Attach device by bus ID
+build\src\client\Release\MyVH-Client.exe --host 192.168.1.10 --attach 1-1
+
+:: Custom port
+build\src\client\Release\MyVH-Client.exe --host 192.168.1.10 --port 3241 --attach 1-1
 ```
 
 The device will appear in Windows Device Manager as a locally attached USB device.
@@ -220,7 +303,7 @@ ctest --test-dir build --output-on-failure
 - [x] Phase 3 — TLS encryption
 - [x] Phase 3 — ICE/STUN/TURN NAT traversal
 - [ ] Phase 4 — Full UDE URB dispatch in vhci.sys
-- [ ] Phase 5 — GUI (system tray app)
+- [x] Phase 5 — Win32 system tray GUI (MyVH-GUI.exe)
 - [ ] Phase 6 — Relay server component
 - [ ] Phase 7 — EV code-signing for public release
 

@@ -53,6 +53,7 @@ extern "C" {
 #define USBIP_STATUS_ENOENT      (-2)
 #define USBIP_STATUS_ECONNRESET  (-104)
 #define USBIP_STATUS_EPIPE       (-32)
+#define USBIP_STATUS_EACCES      (-13)
 
 /* USB device speed codes */
 #define USB_SPEED_LOW            1

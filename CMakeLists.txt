@@ -13,10 +13,14 @@ option(MYVH_BUILD_RELAY  "Build standalone relay server"     ON)
 
 # ── Compiler / linker settings (MSVC) ─────────────────────────────────────────
 if(MSVC)
-    add_compile_options(/W4 /WX /utf-8 /wd4200)
+    add_compile_options(
+        /W4 /WX /utf-8
+        /wd4200   # zero-length array in struct
+        /wd4005   # macro redefinition (WIN32_LEAN_AND_MEAN from SDK vs our def)
+        /wd5105   # winbase.h 'defined' in macro expansion (SDK 10.0.19041 bug)
+    )
     add_compile_definitions(
         _WIN32_WINNT=0x0A00   # Windows 10+
-        WIN32_LEAN_AND_MEAN
         NOMINMAX
         _CRT_SECURE_NO_WARNINGS
     )
@@ -48,6 +52,12 @@ add_subdirectory(src/client)
 # ── Relay server ──────────────────────────────────────────────────────────────
 if(MYVH_BUILD_RELAY)
     add_subdirectory(src/nat)
+endif()
+
+# ── Win32 System Tray GUI ──────────────────────────────────────────────────────
+option(MYVH_BUILD_GUI "Build Win32 system tray GUI" ON)
+if(MYVH_BUILD_GUI AND WIN32)
+    add_subdirectory(src/gui)
 endif()
 
 # ── Unit tests ─────────────────────────────────────────────────────────────────

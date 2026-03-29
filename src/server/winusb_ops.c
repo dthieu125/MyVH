@@ -4,7 +4,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <winusb.h>
-#include <usbioctl.h>
 
 #include <stdlib.h>
 #include <string.h>
@@ -110,7 +109,7 @@ static WINUSB_INTERFACE_HANDLE find_iface_for_ep(myvh_winusb_dev_t *dev,
 
     /* Check each associated interface */
     /* Simple heuristic: iterate pipe policies on each interface */
-    USB_PIPE_INFORMATION pi = {0};
+    WINUSB_PIPE_INFORMATION pi = {0};
     for (int i = -1; i < dev->num_extra; i++) {
         WINUSB_INTERFACE_HANDLE h = (i < 0)
             ? dev->winusb_handle

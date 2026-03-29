@@ -97,6 +97,7 @@ static int send_import_error(SOCKET sock, uint32_t status_linux)
 static void urb_loop(SOCKET sock, myvh_winusb_dev_t *dev,
                      uint32_t devid)
 {
+    (void)devid;  /* reserved for future multi-device addressing */
     uint8_t *buf = (uint8_t *)malloc(MAX_TRANSFER_BUF);
     if (!buf) return;
 

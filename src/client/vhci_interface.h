@@ -17,6 +17,7 @@
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <winioctl.h>   /* CTL_CODE, FILE_DEVICE_UNKNOWN, METHOD_*, FILE_ANY_ACCESS */
 #include <stdint.h>
 #include <stdbool.h>
 

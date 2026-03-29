@@ -13,7 +13,7 @@
 #include <setupapi.h>
 #include <winusb.h>
 #include <usbiodef.h>   /* GUID_DEVINTERFACE_USB_DEVICE */
-#include <usbioctl.h>
+/* USB_DEVICE_SPEED (UsbLowSpeed/UsbFullSpeed/etc.) comes from usbspec.h via winusb.h */
 #include <cfgmgr32.h>
 #include <devpkey.h>
 
